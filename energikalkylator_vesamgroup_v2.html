@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Energikalkylator – Vesam Group (v2)</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #0b1220;
+    --muted: #94a3b8;
+    --text: #e5e7eb;
+    --accent: #22c55e;
+    --accent-2: #60a5fa;
+    --border: #1f2937;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+    background: radial-gradient(1200px 600px at 10% -20%, #0b1220, #0f172a), linear-gradient(180deg, #0f172a 0%, #0a0f1e 100%);
+    color: var(--text);
+  }
+  .wrap { max-width: 1200px; margin: 24px auto 40px; padding: 0 16px; }
+  header {
+    display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    padding: 16px; border: 1px solid var(--border); border-radius: 16px;
+    background: linear-gradient(90deg, rgba(34,197,94,.15), rgba(96,165,250,.15));
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: linear-gradient(180deg, #22c55e 0%, #047857 100%);
+    display: grid; place-items: center; color: #00130a; font-weight: 800; letter-spacing: 1px;
+    box-shadow: 0 6px 24px rgba(34,197,94,.35);
+  }
+  .title small { color: var(--muted); }
+  .grid { display: grid; gap: 16px; grid-template-columns: 1fr; }
+  @media (min-width: 1000px){ .grid { grid-template-columns: 1.05fr .95fr; } }
+  .panel {
+    background: rgba(11,18,32,.7); border: 1px solid var(--border); border-radius: 16px; padding: 16px; backdrop-filter: blur(6px);
+  }
+  .section-title {
+    font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 8px 0 12px;
+  }
+  label { display:block; font-size: 14px; color: var(--muted); margin-bottom: 6px; }
+  input[type="number"], input[type="text"] {
+    width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: #0b1220; color: var(--text); outline: none;
+  }
+  input[type="number"]:focus, input[type="text"]:focus { border-color: #2563eb; }
+  .row { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; }
+  .kpi-grid { display: grid; gap: 12px; grid-template-columns: repeat(3, 1fr); }
+  .card { background: #0a1220; border: 1px solid var(--border); border-radius: 16px; padding: 14px; }
+  .kpi .label { color: var(--muted); font-size: 13px; }
+  .kpi .value { font-size: 24px; font-weight: 700; margin-top: 4px; }
+  .kpi .chip { display:inline-block; margin-top:6px; font-size:12px; padding:2px 8px; border-radius:999px; background: rgba(34,197,94,.1); border:1px solid rgba(34,197,94,.35); color:#86efac; }
+  .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top: 12px; }
+  .btn { border:1px solid var(--border); background:#0b1220; color:var(--text); padding:10px 14px; border-radius:12px; cursor:pointer; }
+  .btn.primary { background: linear-gradient(180deg,#2563eb,#1d4ed8); border-color:#1e40af; }
+  .btn.green { background: linear-gradient(180deg,#16a34a,#15803d); border-color:#166534; }
+  .btn.ghost { background:transparent; }
+  .hint { color: var(--muted); font-size: 12px; }
+  .chart { width: 100%; height: 260px; }
+  table { width:100%; border-collapse: collapse; }
+  th, td { border-bottom: 1px solid var(--border); padding: 10px 8px; text-align: left; font-size: 14px; }
+  th { color: var(--muted); font-weight: 500; }
+  .badge { display:inline-block; padding:2px 8px; font-size:12px; border-radius:999px; border:1px solid var(--border); color:var(--muted); }
+  .footer { color: var(--muted); font-size: 12px; margin-top: 20px; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">VES</div>
+        <div class="title">
+          <strong>Energikalkylator</strong><br/>
+          <small>Vesam Group – Ventilation</small>
+        </div>
+      </div>
+      <div>
+        <span class="badge">Prototyp v2</span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="panel">
+        <div class="section-title">1. Indata</div>
+        <div class="row">
+          <div>
+            <label for="name">Scenarionamn</label>
+            <input type="text" id="name" placeholder="t.ex. SFP 2,0 → 1,2 (Aggr. 3)" />
+          </div>
+          <div>
+            <label for="flow">Luftflöde (l/s)</label>
+            <input type="number" id="flow" value="5000" min="0" step="1"/>
+          </div>
+        </div>
+        <div class="row" style="margin-top:12px;">
+          <div>
+            <label for="hours">Drifttimmar per år (h)</label>
+            <input type="number" id="hours" value="4500" min="0" step="1"/>
+          </div>
+          <div>
+            <label for="price">Elpris (SEK/kWh)</label>
+            <input type="number" id="price" value="1.5" min="0" step="0.01"/>
+          </div>
+        </div>
+        <div class="row" style="margin-top:12px;">
+          <div>
+            <label for="sfp_before">Nuvarande SFP-tal (kW/m³/s)</label>
+            <input type="number" id="sfp_before" value="2.0" min="0" step="0.01"/>
+          </div>
+          <div>
+            <label for="sfp_after">Nytt SFP-tal efter åtgärd (kW/m³/s)</label>
+            <input type="number" id="sfp_after" value="1.2" min="0" step="0.01"/>
+          </div>
+        </div>
+        <div class="row" style="margin-top:12px;">
+          <div>
+            <label for="invest">Investeringskostnad (SEK)</label>
+            <input type="number" id="invest" value="150000" min="0" step="100"/>
+          </div>
+          <div>
+            <label for="co2">Emissionsfaktor (kg CO₂e/kWh)</label>
+            <input type="number" id="co2" value="0.05" min="0" step="0.001"/>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn primary" id="calc">Beräkna</button>
+          <button class="btn" id="reset">Återställ</button>
+          <button class="btn green" id="addScenario">Lägg till scenario</button>
+          <button class="btn ghost" id="exportOne">Exportera scenario (CSV)</button>
+        </div>
+        <div class="hint" style="margin-top:8px;">Formler: Effekt = SFP × (l/s÷1000) kW. Energi = Effekt × timmar. Besparing = (SFPföre − SFPefter) × (l/s÷1000) × timmar.</div>
+      </section>
+
+      <section class="panel">
+        <div class="section-title">2. Resultat – Besparing</div>
+        <div class="kpi-grid">
+          <div class="card kpi">
+            <div class="label">Årlig besparing</div>
+            <div class="value" id="annual_savings_kr">–</div>
+            <div class="chip" id="chip_roi">ROI</div>
+          </div>
+          <div class="card kpi">
+            <div class="label">Energibesparing</div>
+            <div class="value" id="energy_savings_kwh">–</div>
+            <div class="chip">kWh/år</div>
+          </div>
+          <div class="card kpi">
+            <div class="label">CO₂-besparing</div>
+            <div class="value" id="co2_savings">–</div>
+            <div class="chip">ton/år</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px;">
+          <div class="label">Energiförbrukning (kWh/år) – Före vs. Efter</div>
+          <svg class="chart" viewBox="0 0 700 260" aria-label="Stapeldiagram över energiförbrukning">
+            <rect x="0" y="0" width="700" height="260" fill="none" stroke="var(--border)"/>
+            <g id="bars"></g>
+            <g id="axes"></g>
+          </svg>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel" style="margin-top:16px;">
+      <div class="section-title">3. Scenarier – Jämförelse</div>
+      <div class="actions" style="margin-bottom:10px;">
+        <button class="btn ghost" id="exportAll">Exportera alla scenarier (CSV)</button>
+        <button class="btn" id="clearScenarios">Rensa scenarier</button>
+      </div>
+      <div class="card" style="overflow:auto;">
+        <table id="scenarioTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Namn</th>
+              <th>Energibesparing (kWh/år)</th>
+              <th>Årlig besparing (SEK/år)</th>
+              <th>CO₂-besparing (ton/år)</th>
+              <th>Återbetalningstid (år)</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div class="card" style="margin-top:12px;">
+        <div class="label">Årlig besparing (SEK/år) per scenario</div>
+        <svg class="chart" viewBox="0 0 900 300" aria-label="Jämförelsediagram per scenario">
+          <rect x="0" y="0" width="900" height="300" fill="none" stroke="var(--border)"/>
+          <g id="bars2"></g>
+          <g id="axes2"></g>
+        </svg>
+      </div>
+    </section>
+
+    <p class="footer">© 2025 Vesam Group – Oberoende lösningar för din fastighet.</p>
+  </div>
+
+<script>
+(function(){
+  const fmtCurrency0 = new Intl.NumberFormat('sv-SE',{ style:'currency', currency:'SEK', maximumFractionDigits:0 });
+  const fmtNum0 = new Intl.NumberFormat('sv-SE',{ maximumFractionDigits:0 });
+  const fmtNum1 = new Intl.NumberFormat('sv-SE',{ maximumFractionDigits:1 });
+
+  const $ = id => document.getElementById(id);
+  const scenarios = []; // {name, energy_sav, annual_sav, co2_tons, payback}
+
+  function calc(){
+    const flow_ls = parseFloat($('flow').value) || 0;
+    const hours = parseFloat($('hours').value) || 0;
+    const sfp_before = parseFloat($('sfp_before').value) || 0;
+    const sfp_after  = parseFloat($('sfp_after').value) || 0;
+    const invest = parseFloat($('invest').value) || 0;
+    const price = parseFloat($('price').value) || 0;
+    const ef = parseFloat($('co2').value) || 0; // kg/kWh
+
+    const flow_m3s = flow_ls / 1000.0;
+    const eff_before_kw = sfp_before * flow_m3s;
+    const eff_after_kw  = sfp_after  * flow_m3s;
+    const energy_before = eff_before_kw * hours;
+    const energy_after  = eff_after_kw  * hours;
+    const energy_savings = Math.max(0, energy_before - energy_after);
+    const annual_savings = energy_savings * price;
+    const payback = annual_savings > 0 ? (invest / annual_savings) : Infinity;
+    const co2_savings_tons = (energy_savings * ef) / 1000.0; // kg -> ton
+
+    $('energy_savings_kwh').textContent = energy_savings ? fmtNum0.format(energy_savings) + ' kWh' : '–';
+    $('annual_savings_kr').textContent = annual_savings ? fmtCurrency0.format(annual_savings) : '–';
+    $('co2_savings').textContent = energy_savings ? fmtNum1.format(co2_savings_tons) + ' ton' : '–';
+    $('chip_roi').textContent = annual_savings && invest ? ('ROI ' + fmtNum1.format(annual_savings / invest) + '×/år') : 'ROI';
+
+    drawBeforeAfter(energy_before, energy_after);
+    return {energy_before, energy_after, energy_savings, annual_savings, payback, co2_savings_tons};
+  }
+
+  function drawBeforeAfter(before, after){
+    const svgBars = document.getElementById('bars');
+    const svgAxes = document.getElementById('axes');
+    svgBars.innerHTML = '';
+    svgAxes.innerHTML = '';
+
+    const W = 700, H = 260, pad = 40;
+    const chartW = W - pad*2, chartH = H - pad*2;
+    const maxVal = Math.max(1, before, after);
+    const scaleY = v => chartH - (v / maxVal) * chartH;
+
+    for(let i=0;i<=4;i++){
+      const y = pad + (chartH/4)*i;
+      const val = Math.round((maxVal/4)*(4-i));
+      const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+      line.setAttribute('x1', pad); line.setAttribute('y1', y);
+      line.setAttribute('x2', W - pad); line.setAttribute('y2', y);
+      line.setAttribute('stroke', 'rgba(148,163,184,.15)');
+      svgAxes.appendChild(line);
+
+      const txt = document.createElementNS('http://www.w3.org/2000/svg','text');
+      txt.setAttribute('x', 6); txt.setAttribute('y', y+4);
+      txt.setAttribute('fill', '#94a3b8'); txt.setAttribute('font-size', '11');
+      txt.textContent = fmtNum0.format(val);
+      svgAxes.appendChild(txt);
+    }
+
+    const barWidth = 120, gap = 80;
+    const x1 = pad + chartW/2 - gap/2 - barWidth;
+    const x2 = pad + chartW/2 + gap/2;
+
+    const defs = document.createElementNS('http://www.w3.org/2000/svg','defs');
+    const grad = (id,c1,c2)=>{
+      const g = document.createElementNS('http://www.w3.org/2000/svg','linearGradient');
+      g.setAttribute('id', id);
+      g.setAttribute('x1','0'); g.setAttribute('y1','0'); g.setAttribute('x2','0'); g.setAttribute('y2','1');
+      const s1 = document.createElementNS('http://www.w3.org/2000/svg','stop'); s1.setAttribute('offset','0%'); s1.setAttribute('stop-color', c1);
+      const s2 = document.createElementNS('http://www.w3.org/2000/svg','stop'); s2.setAttribute('offset','100%'); s2.setAttribute('stop-color', c2);
+      g.appendChild(s1); g.appendChild(s2); return g;
+    };
+    defs.appendChild(grad('grad_before','#60a5fa','#1d4ed8'));
+    defs.appendChild(grad('grad_after','#34d399','#059669'));
+    svgBars.appendChild(defs);
+
+    const makeBar = (x, value, label, gradId) => {
+      const y = pad + scaleY(value);
+      const height = (value / Math.max(1,before,after)) * chartH;
+
+      const group = document.createElementNS('http://www.w3.org/2000/svg','g');
+      const rect = document.createElementNS('http://www.w3.org/2000/svg','rect');
+      rect.setAttribute('x', x); rect.setAttribute('y', y);
+      rect.setAttribute('width', barWidth); rect.setAttribute('height', height);
+      rect.setAttribute('rx', 8); rect.setAttribute('fill', 'url(#'+gradId+')');
+      rect.setAttribute('stroke', 'rgba(31,41,55,1)'); rect.setAttribute('stroke-width', '1');
+      group.appendChild(rect);
+
+      const cap = document.createElementNS('http://www.w3.org/2000/svg','text');
+      cap.setAttribute('x', x + barWidth/2); cap.setAttribute('y', y - 8);
+      cap.setAttribute('text-anchor', 'middle'); cap.setAttribute('fill', '#e5e7eb'); cap.setAttribute('font-size', '12');
+      cap.textContent = fmtNum0.format(value);
+      group.appendChild(cap);
+
+      const lbl = document.createElementNS('http://www.w3.org/2000/svg','text');
+      lbl.setAttribute('x', x + barWidth/2); lbl.setAttribute('y', H - 10);
+      lbl.setAttribute('text-anchor', 'middle'); lbl.setAttribute('fill', '#94a3b8'); lbl.setAttribute('font-size', '12');
+      lbl.textContent = label;
+      group.appendChild(lbl);
+
+      svgBars.appendChild(group);
+    };
+
+    makeBar(x1, before, 'Före', 'grad_before');
+    makeBar(x2, after, 'Efter', 'grad_after');
+  }
+
+  function addScenario(){
+    const name = $('name').value.trim() || `Scenario ${scenarios.length+1}`;
+    const {energy_savings, annual_savings, payback, co2_savings_tons} = calc();
+    if(!annual_savings) return;
+    scenarios.push({
+      name,
+      energy_sav: Math.round(energy_savings),
+      annual_sav: Math.round(annual_savings),
+      co2_tons: co2_savings_tons,
+      payback: isFinite(payback) ? payback : null
+    });
+    renderScenarioTable();
+    drawScenarioBars();
+  }
+
+  function renderScenarioTable(){
+    const tbody = document.querySelector('#scenarioTable tbody');
+    tbody.innerHTML = '';
+    scenarios.forEach((s, i)=>{
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${i+1}</td>
+        <td>${s.name}</td>
+        <td>${fmtNum0.format(s.energy_sav)}</td>
+        <td>${fmtCurrency0.format(s.annual_sav)}</td>
+        <td>${fmtNum1.format(s.co2_tons)}</td>
+        <td>${s.payback ? fmtNum1.format(s.payback) : '–'}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function drawScenarioBars(){
+    const svgBars = document.getElementById('bars2');
+    const svgAxes = document.getElementById('axes2');
+    svgBars.innerHTML = '';
+    svgAxes.innerHTML = '';
+
+    const W = 900, H = 300, pad = 50;
+    const chartW = W - pad*2, chartH = H - pad*2;
+
+    const maxVal = Math.max(1, ...scenarios.map(s=>s.annual_sav||0));
+    const scaleY = v => chartH - (v / maxVal) * chartH;
+
+    // axes and ticks
+    for(let i=0;i<=4;i++){
+      const y = pad + (chartH/4)*i;
+      const val = Math.round((maxVal/4)*(4-i));
+      const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+      line.setAttribute('x1', pad); line.setAttribute('y1', y);
+      line.setAttribute('x2', W - pad); line.setAttribute('y2', y);
+      line.setAttribute('stroke', 'rgba(148,163,184,.15)');
+      svgAxes.appendChild(line);
+
+      const txt = document.createElementNS('http://www.w3.org/2000/svg','text');
+      txt.setAttribute('x', 6); txt.setAttribute('y', y+4);
+      txt.setAttribute('fill', '#94a3b8'); txt.setAttribute('font-size', '11');
+      txt.textContent = fmtCurrency0.format(val);
+      svgAxes.appendChild(txt);
+    }
+
+    const barWidth = Math.max(24, Math.min(90, (chartW - 20) / Math.max(1, scenarios.length) - 10));
+    scenarios.forEach((s, i)=>{
+      const x = pad + i*(barWidth+10) + 10;
+      const y = pad + scaleY(s.annual_sav);
+      const h = (s.annual_sav / maxVal) * chartH;
+
+      const rect = document.createElementNS('http://www.w3.org/2000/svg','rect');
+      rect.setAttribute('x', x); rect.setAttribute('y', y);
+      rect.setAttribute('width', barWidth); rect.setAttribute('height', h);
+      rect.setAttribute('rx', 6); rect.setAttribute('fill', i%2===0 ? '#34d399' : '#60a5fa');
+      rect.setAttribute('stroke', 'rgba(31,41,55,1)');
+      svgBars.appendChild(rect);
+
+      const cap = document.createElementNS('http://www.w3.org/2000/svg','text');
+      cap.setAttribute('x', x + barWidth/2); cap.setAttribute('y', y - 6);
+      cap.setAttribute('text-anchor', 'middle'); cap.setAttribute('fill', '#e5e7eb'); cap.setAttribute('font-size', '11');
+      cap.textContent = fmtCurrency0.format(s.annual_sav);
+      svgBars.appendChild(cap);
+
+      const lbl = document.createElementNS('http://www.w3.org/2000/svg','text');
+      lbl.setAttribute('x', x + barWidth/2); lbl.setAttribute('y', H - 12);
+      lbl.setAttribute('text-anchor', 'middle'); lbl.setAttribute('fill', '#94a3b8'); lbl.setAttribute('font-size', '11');
+      lbl.textContent = s.name.length > 16 ? s.name.slice(0,14)+'…' : s.name;
+      svgBars.appendChild(lbl);
+    });
+  }
+
+  function reset(){
+    $('name').value = '';
+    $('flow').value = 5000;
+    $('hours').value = 4500;
+    $('price').value = 1.5;
+    $('sfp_before').value = 2.0;
+    $('sfp_after').value = 1.2;
+    $('invest').value = 150000;
+    $('co2').value = 0.05;
+    calc();
+  }
+
+  function exportScenarioCSV(one){
+    const dataRows = [['Namn','Luftflöde (l/s)','Drifttimmar (h/år)','Elpris (SEK/kWh)','SFP före','SFP efter','Invest (SEK)','Emissionsfaktor (kg CO₂e/kWh)','Energi före (kWh/år)','Energi efter (kWh/år)','Energibesparing (kWh/år)','Årlig besparing (SEK/år)','CO₂-besparing (ton/år)','Återbetalningstid (år)']];
+    if(one){
+      const name = $('name').value.trim() || 'Scenario';
+      const flow_ls = parseFloat($('flow').value) || 0;
+      const hours = parseFloat($('hours').value) || 0;
+      const price = parseFloat($('price').value) || 0;
+      const sfp_before = parseFloat($('sfp_before').value) || 0;
+      const sfp_after  = parseFloat($('sfp_after').value) || 0;
+      const invest = parseFloat($('invest').value) || 0;
+      const ef = parseFloat($('co2').value) || 0;
+      const flow_m3s = flow_ls/1000.0;
+      const energy_before = sfp_before*flow_m3s*hours;
+      const energy_after = sfp_after*flow_m3s*hours;
+      const energy_savings = Math.max(0, energy_before - energy_after);
+      const annual_savings = energy_savings * price;
+      const payback = annual_savings>0 ? (invest/annual_savings) : '';
+      const co2_tons = (energy_savings*ef)/1000.0;
+
+      dataRows.push([name, flow_ls, hours, price, sfp_before, sfp_after, invest, ef, Math.round(energy_before), Math.round(energy_after), Math.round(energy_savings), Math.round(annual_savings), co2_tons.toFixed(2), payback?payback.toFixed(1):'']);
+    } else {
+      // If you had multiple scenarios with details, include them here; currently only aggregate fields are stored.
+    }
+    const csv = dataRows.map(r => r.map(v => '"' + String(v).replace('"','""') + '"').join(';')).join('\n');
+    const blob = new Blob([csv], {type: 'text/csv;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = one ? 'energikalkylator_scenario.csv' : 'energikalkylator_scenarier.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function clearScenarios(){
+    scenarios.length = 0;
+    renderScenarioTable();
+    drawScenarioBars();
+  }
+
+  document.getElementById('calc').addEventListener('click', calc);
+  document.getElementById('reset').addEventListener('click', reset);
+  document.getElementById('addScenario').addEventListener('click', addScenario);
+  document.getElementById('exportOne').addEventListener('click', ()=>exportScenarioCSV(true));
+  document.getElementById('exportAll').addEventListener('click', ()=>exportScenarioCSV(false));
+  document.getElementById('clearScenarios').addEventListener('click', clearScenarios);
+
+  // First render
+  calc();
+})();
+</script>
+</body>
+</html>
